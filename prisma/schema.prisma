@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  anonymousId String   @unique
+  createdAt   DateTime @default(now())
+
+  feedbacks Feedback[]
+  votes     Vote[]
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  createdAt   DateTime @default(now())
+
+  feedbacks Feedback[]
+}
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+
+  projectId Int
+  userId    Int
+
+  project Project @relation(fields: [projectId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  votes Vote[]
+}
+
+model Vote {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+
+  userId     Int
+  feedbackId Int
+
+  user     User     @relation(fields: [userId], references: [id])
+  feedback Feedback @relation(fields: [feedbackId], references: [id])
+
+  @@unique([userId, feedbackId])
+}
